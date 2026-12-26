@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>셀러 정산 마진 계산기</title>
+<meta name="description" content="쿠팡 마켓플레이스·네이버 스마트스토어 2026년 최신 수수료율 기준 판매 마진, 부가세 포함 수수료, 손익분기 ROAS, 월 예상 순이익 자동 계산기">
+<meta property="og:title" content="쿠팡·스마트스토어 셀러 정산 마진 계산기">
+<meta property="og:description" content="판매가·원가·배송비만 입력하면 2026 최신 수수료와 실제 순이익, 손익분기 ROAS를 바로 계산해요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ungnote.github.io/seller-margin/">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://ungnote.github.io/seller-margin/">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --amber: #B45309;
+    --red: #B91C1C;
+    --radius-card: 20px;
+    --radius-part: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255,255,255,0.07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --amber: #FBBF24;
+      --red: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 6px;
+    padding: 8px 6px 8px 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+    text-decoration: none;
+    border-radius: 8px;
+  }
+  .back:hover { color: var(--text); }
+  .back:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  header {
+    padding: 4px 4px 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--card);
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 14px;
+  }
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out, background 150ms ease-out;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .seg button:active, .btn:active, .chip:active { transform: scale(0.97); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 720px) {
+    .layout {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: start;
+    }
+    .sticky-col {
+      position: sticky;
+      top: 16px;
+    }
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 20px;
+  }
+  .card + .card { margin-top: 14px; }
+  .hero {
+    background: #14181F;
+    color: #FFFFFF;
+  }
+  .hero .label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.72);
+    margin: 0;
+  }
+  .hero .big {
+    margin: 6px 0 0;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .hero .big .unit {
+    font-size: 20px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.72);
+    margin-left: 2px;
+  }
+  .hero .big.neg { color: #FCA5A5; }
+  .hero .status-tag {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.14);
+    color: #FFFFFF;
+  }
+  .hero .status-tag.good { color: #86EFAC; }
+  .hero .status-tag.warn { color: #FDE68A; }
+  .hero .status-tag.bad { color: #FCA5A5; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.10);
+    border-radius: var(--radius-part);
+    padding: 10px 10px;
+    min-width: 0;
+  }
+  .hero-stat .k {
+    font-size: 12px;
+    color: rgba(255,255,255,0.72);
+  }
+  .hero-stat .v {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-actions {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+  }
+  .hero .btn-copy {
+    appearance: none;
+    border: 0;
+    background: #FFFFFF;
+    color: #111214;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    border-radius: var(--radius-part);
+    padding: 0 16px;
+    flex: 1;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .card-title {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .field label span.hint {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--quiet);
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  input[type="text"], input[type="number"], select {
+    appearance: none;
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: var(--radius-part);
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 42px 0 14px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  select {
+    padding-right: 36px;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--quiet) 50%),
+                      linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  input:focus, select:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .unit-right {
+    position: absolute;
+    right: 14px;
+    font-size: 13px;
+    color: var(--quiet);
+    pointer-events: none;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+    font-weight: 600;
+  }
+  .hidden { display: none !important; }
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 14px;
+    min-height: 24px;
+  }
+  .row .k { color: var(--quiet); }
+  .row .v { font-weight: 600; text-align: right; }
+  .row.total {
+    padding-top: 8px;
+    font-size: 15px;
+  }
+  .row.total .k { color: var(--text); font-weight: 700; }
+  .row.total .v { font-weight: 700; }
+  .v.pos { color: var(--green); }
+  .v.neg { color: var(--red); }
+
+  .bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--fill);
+    overflow: hidden;
+    display: flex;
+    margin: 14px 0 8px;
+  }
+  .bar-seg { height: 100%; transition: width 180ms ease-out; }
+  .bar-cost { background: #64748B; }
+  .bar-fee { background: #F59E0B; }
+  .bar-ship { background: #94A3B8; }
+  .bar-profit { background: #22C55E; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+
+  .cta-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+    margin-top: 14px;
+    transition: transform 120ms ease-out;
+  }
+  .cta-card:active { transform: scale(0.985); }
+  .cta-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .cta-desc {
+    font-size: 13px;
+    color: var(--quiet);
+    margin: 4px 0 10px;
+  }
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius-part);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .note {
+    margin: 12px 4px 0;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #111214;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../" aria-label="계산기 모음으로 돌아가기">← 계산기 모음</a>
+  <header>
+    <h1>셀러 정산 마진 계산기</h1>
+    <p class="subtitle">2026년 쿠팡·스마트스토어 수수료율(부가세 포함) 자동 반영</p>
+  </header>
+
+  <div class="seg" role="group" aria-label="판매 채널 선택">
+    <button type="button" id="tab-coupang" aria-pressed="true">쿠팡</button>
+    <button type="button" id="tab-smartstore" aria-pressed="false">스마트스토어</button>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-label="상품 및 비용 입력">
+      <h2 class="card-title">판매 조건 입력</h2>
+
+      <div id="panel-coupang">
+        <div class="field">
+          <label for="cp-cat">카테고리 수수료 <span class="hint">표기 요율(VAT 별도)</span></label>
+          <select id="cp-cat">
+            <option value="10.6" selected>식품 · 건강식품 · 음료 (10.6% → 실제 11.66%)</option>
+            <option value="10.9">라면 · 면류 (10.9% → 실제 11.99%)</option>
+            <option value="10.8">가구 · 주방 · 생활잡화 · 청소 · 반려 (10.8% → 실제 11.88%)</option>
+            <option value="10.5">패션의류 · 잡화 · 스포츠 (10.5% → 실제 11.55%)</option>
+            <option value="9.6">뷰티 · 화장품 (9.6% → 실제 10.56%)</option>
+            <option value="7.8">생활용품 · 가전디지털 기본 (7.8% → 실제 8.58%)</option>
+            <option value="5.8">쌀 · 잡곡 · 대형 냉난방가전 (5.8% → 실제 6.38%)</option>
+            <option value="custom">직접 입력</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cp-fee-rate">적용 요율 <span class="hint" id="cp-fee-vat-hint">실제 차감 11.66% (VAT 포함)</span></label>
+          <div class="input-wrap">
+            <input type="number" id="cp-fee-rate" inputmode="decimal" step="0.1" min="0" max="50" value="10.6">
+            <span class="unit-right">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-smartstore" class="hidden">
+        <div class="field">
+          <label for="ss-tier">매출 등급 (Npay 수수료) <span class="hint">VAT 포함 · 배송비에도 적용</span></label>
+          <select id="ss-tier">
+            <option value="1.947" selected>영세 (연 3억 이하) · 1.947%</option>
+            <option value="2.563">중소1 (3~5억) · 2.563%</option>
+            <option value="2.728">중소2 (5~10억) · 2.728%</option>
+            <option value="3.003">중소3 (10~30억) · 3.003%</option>
+            <option value="3.630">일반 (30억 초과) · 3.630%</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>판매수수료 유입 경로 <span class="hint">VAT 포함 · 상품금액만</span></label>
+          <div class="chips" role="group" aria-label="유입 경로">
+            <button type="button" class="chip" id="ss-inflow-3" aria-pressed="true">가격비교·앱 노출 (3%)</button>
+            <button type="button" class="chip" id="ss-inflow-1" aria-pressed="false">마케팅링크·광고 (1%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="price">판매가 <span class="hint">할인 후</span></label>
+          <div class="input-wrap">
+            <input type="text" id="price" inputmode="numeric" value="21,900">
+            <span class="unit-right">원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cost">매입 원가</label>
+          <div class="input-wrap">
+            <input type="text" id="cost" inputmode="numeric" value="9,500">
+            <span class="unit-right">원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="ship-charge">고객 배송비</label>
+          <div class="input-wrap">
+            <input type="text" id="ship-charge" inputmode="numeric" value="3,000">
+            <span class="unit-right">원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ship-cost">실제 택배·포장</label>
+          <div class="input-wrap">
+            <input type="text" id="ship-cost" inputmode="numeric" value="3,200">
+            <span class="unit-right">원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="ad-cost">건당 광고비</label>
+          <div class="input-wrap">
+            <input type="text" id="ad-cost" inputmode="numeric" value="0">
+            <span class="unit-right">원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="qty">월 목표 수량</label>
+          <div class="input-wrap">
+            <input type="text" id="qty" inputmode="numeric" value="100">
+            <span class="unit-right">개</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sticky-col">
+      <section class="card hero" aria-label="계산 결과">
+        <p class="label">1개 팔 때 실제 남는 돈 (예상 순이익)</p>
+        <p class="big" id="out-profit">0<span class="unit">원</span></p>
+        <span class="status-tag" id="out-badge">계산 중</span>
+
+        <div class="hero-grid">
+          <div class="hero-stat">
+            <div class="k">순마진율</div>
+            <div class="v" id="out-margin">0.0%</div>
+          </div>
+          <div class="hero-stat">
+            <div class="k">손익분기 ROAS</div>
+            <div class="v" id="out-roas">-</div>
+          </div>
+          <div class="hero-stat">
+            <div class="k" id="out-monthly-label">월 100개</div>
+            <div class="v" id="out-monthly">0원</div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="btn-copy" id="btn-summary">요약 텍스트 보기</button>
+        </div>
+        <div id="summary-box" class="hidden" style="margin-top:12px;background:rgba(255,255,255,0.12);border-radius:12px;padding:12px;">
+          <p style="margin:0 0 6px;font-size:12px;color:rgba(255,255,255,0.72);">아래 글자를 길게 눌러 복사하세요</p>
+          <pre id="summary-text" style="margin:0;font:inherit;font-size:13px;line-height:1.5;color:#FFFFFF;white-space:pre-wrap;user-select:text;-webkit-user-select:text;"></pre>
+        </div>
+      </section>
+
+      <section class="card" aria-label="항목별 차감 내역">
+        <h2 class="card-title">항목별 내역 (1건 기준)</h2>
+        <div class="rows">
+          <div class="row"><span class="k">총 결제액 (상품+배송비)</span><span class="v" id="d-gross">0원</span></div>
+          <div class="row"><span class="k">매입 원가</span><span class="v" id="d-cost">-0원</span></div>
+          <div class="row"><span class="k" id="d-fee-label">판매수수료 (VAT 포함)</span><span class="v" id="d-fee">-0원</span></div>
+          <div class="row"><span class="k">실제 택배·포장비</span><span class="v" id="d-ship">-0원</span></div>
+          <div class="row"><span class="k">예상 부가세 (간이 추정)</span><span class="v" id="d-vat">-0원</span></div>
+          <div class="row"><span class="k">건당 광고비</span><span class="v" id="d-ad">-0원</span></div>
+          <div class="row total"><span class="k">최종 순이익</span><span class="v" id="d-net">0원</span></div>
+        </div>
+
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-seg bar-cost" id="bar-cost" style="width:0%"></div>
+          <div class="bar-seg bar-fee" id="bar-fee" style="width:0%"></div>
+          <div class="bar-seg bar-ship" id="bar-ship" style="width:0%"></div>
+          <div class="bar-seg bar-profit" id="bar-profit" style="width:0%"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot bar-cost"></i>원가</span>
+          <span><i class="dot bar-fee"></i>수수료</span>
+          <span><i class="dot bar-ship"></i>택배·세금·광고</span>
+          <span><i class="dot bar-profit"></i>순이익</span>
+        </div>
+      </section>
+
+      <a class="cta-card" href="https://ctee.kr/item/store/123997" target="_blank" rel="noopener">
+        <p class="cta-title">수십~수백 건 주문·입금 대조가 귀찮으신가요?</p>
+        <p class="cta-desc">쿠팡·스마트스토어 정산서 대조와 월별 세전·세후 순이익이 자동으로 정리되는 셀러 정산 엑셀 템플릿을 확인해 보세요.</p>
+        <span class="cta-btn">셀러 정산 자동화 엑셀 보기</span>
+      </a>
+
+      <p class="note">
+        수수료율은 쿠팡 마켓플레이스·네이버 스마트스토어 공개 기준(2025~2026 시행)을 참고했습니다. 실제 정산에서는 즉시할인·쿠팡 월 이용료(월 매출 100만 원 초과 시 55,000원)·세무 유형(일반/간이과세)에 따라 차이가 날 수 있습니다.
+      </p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite">결과를 복사했어요</div>
+
+<script>
+(function(){
+  const state = {
+    channel: 'coupang',
+    ssInflow: 3
+  };
+  const $ = id => document.getElementById(id);
+  const parseNum = el => {
+    const raw = String(el.value || '').replace(/[^\d.]/g, '');
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const formatIntInput = el => {
+    const v = el.value.replace(/[^\d]/g, '');
+    el.value = v ? Number(v).toLocaleString('ko-KR') : '';
+  };
+
+  function calc() {
+    const price = parseNum($('price'));
+    const cost = parseNum($('cost'));
+    const shipCharge = parseNum($('ship-charge'));
+    const shipCost = parseNum($('ship-cost'));
+    const adCost = parseNum($('ad-cost'));
+    const qty = Math.max(0, Math.round(parseNum($('qty'))));
+    const gross = price + shipCharge;
+
+    let feeVatIncl = 0;
+    let feeExcl = 0;
+    let feeLabel = '';
+
+    if (state.channel === 'coupang') {
+      const baseRate = Number($('cp-fee-rate').value) || 0;
+      const vatInclRate = baseRate * 1.1;
+      $('cp-fee-vat-hint').textContent = `실제 차감 ${vatInclRate.toFixed(2)}% (VAT 포함)`;
+      feeExcl = price * (baseRate / 100);
+      feeVatIncl = feeExcl * 1.1;
+      feeLabel = `판매수수료 (${vatInclRate.toFixed(2)}% · VAT 포함)`;
+    } else {
+      const npayRate = Number($('ss-tier').value) || 0;
+      const saleRate = state.ssInflow;
+      const npayFee = gross * (npayRate / 100);
+      const saleFee = price * (saleRate / 100);
+      feeVatIncl = npayFee + saleFee;
+      feeExcl = feeVatIncl / 1.1;
+      feeLabel = `Npay ${npayRate}% + 판매 ${saleRate}% (VAT 포함)`;
+    }
+
+    // Approximate VAT payable: 10% of (gross - cost - feeExcl - shipCost/1.1), floored at 0
+    const shipCostExcl = shipCost / 1.1;
+    const vatBase = gross - cost - feeExcl - shipCostExcl;
+    const estVat = vatBase > 0 ? vatBase * 0.1 : 0;
+
+    const profitBeforeAd = gross - cost - feeVatIncl - shipCost - estVat;
+    const net = profitBeforeAd - adCost;
+    const margin = price > 0 ? (net / price) * 100 : 0;
+    const roas = (price > 0 && profitBeforeAd > 0) ? (price / profitBeforeAd) * 100 : null;
+    const monthly = net * qty;
+
+    const outProfit = $('out-profit');
+    outProfit.innerHTML = `${fmt(net)}<span class="unit">원</span>`;
+    outProfit.classList.toggle('neg', net < 0);
+
+    const badge = $('out-badge');
+    badge.className = 'status-tag';
+    if (net < 0) {
+      badge.textContent = '적자 구간 · 가격 또는 원가 조정 필요';
+      badge.classList.add('bad');
+    } else if (margin >= 20) {
+      badge.textContent = '여유 마진 (20% 이상)';
+      badge.classList.add('good');
+    } else if (margin >= 10) {
+      badge.textContent = '보통 마진 (광고비 주의)';
+      badge.classList.add('warn');
+    } else {
+      badge.textContent = '박리 구간 (10% 미만)';
+      badge.classList.add('warn');
+    }
+
+    $('out-margin').textContent = `${margin.toFixed(1)}%`;
+    $('out-roas').textContent = roas ? `${roas.toFixed(0)}%` : '불가';
+    $('out-monthly-label').textContent = `월 ${fmt(qty)}개`;
+    $('out-monthly').textContent = `${fmt(monthly)}원`;
+
+    $('d-gross').textContent = `${fmt(gross)}원`;
+    $('d-cost').textContent = `-${fmt(cost)}원`;
+    $('d-fee-label').textContent = feeLabel;
+    $('d-fee').textContent = `-${fmt(feeVatIncl)}원`;
+    $('d-ship').textContent = `-${fmt(shipCost)}원`;
+    $('d-vat').textContent = `-${fmt(estVat)}원`;
+    $('d-ad').textContent = `-${fmt(adCost)}원`;
+    const dNet = $('d-net');
+    dNet.textContent = `${fmt(net)}원`;
+    dNet.className = 'v ' + (net >= 0 ? 'pos' : 'neg');
+
+    const denom = Math.max(gross, 1);
+    const pCost = Math.min(100, (cost / denom) * 100);
+    const pFee = Math.min(100 - pCost, (feeVatIncl / denom) * 100);
+    const pShip = Math.min(100 - pCost - pFee, ((shipCost + estVat + adCost) / denom) * 100);
+    const pProfit = net > 0 ? Math.max(0, 100 - pCost - pFee - pShip) : 0;
+    $('bar-cost').style.width = `${pCost}%`;
+    $('bar-fee').style.width = `${pFee}%`;
+    $('bar-ship').style.width = `${pShip}%`;
+    $('bar-profit').style.width = `${pProfit}%`;
+
+    const ch = state.channel === 'coupang' ? '쿠팡' : '스마트스토어';
+    const summaryText = `[${ch} 정산 마진 계산]\n판매가 ${fmt(price)}원 / 원가 ${fmt(cost)}원\n수수료(VAT포함) ${fmt(feeVatIncl)}원 / 예상부가세 ${fmt(estVat)}원\n1건 순이익 ${fmt(net)}원 (${margin.toFixed(1)}%)\n손익분기 ROAS ${roas ? roas.toFixed(0)+'%' : '불가'}\n월 ${fmt(qty)}개 기준 예상 순이익 ${fmt(monthly)}원`;
+    const st = $('summary-text');
+    if (st) st.textContent = summaryText;
+
+    return { price, cost, gross, feeVatIncl, shipCost, estVat, adCost, net, margin, roas, qty, monthly };
+  }
+
+  $('tab-coupang').addEventListener('click', () => {
+    state.channel = 'coupang';
+    $('tab-coupang').setAttribute('aria-pressed', 'true');
+    $('tab-smartstore').setAttribute('aria-pressed', 'false');
+    $('panel-coupang').classList.remove('hidden');
+    $('panel-smartstore').classList.add('hidden');
+    calc();
+  });
+  $('tab-smartstore').addEventListener('click', () => {
+    state.channel = 'smartstore';
+    $('tab-coupang').setAttribute('aria-pressed', 'false');
+    $('tab-smartstore').setAttribute('aria-pressed', 'true');
+    $('panel-coupang').classList.add('hidden');
+    $('panel-smartstore').classList.remove('hidden');
+    calc();
+  });
+
+  $('cp-cat').addEventListener('change', e => {
+    if (e.target.value !== 'custom') $('cp-fee-rate').value = e.target.value;
+    calc();
+  });
+  $('cp-fee-rate').addEventListener('input', () => {
+    $('cp-cat').value = 'custom';
+    calc();
+  });
+  $('ss-tier').addEventListener('change', calc);
+  $('ss-inflow-3').addEventListener('click', () => {
+    state.ssInflow = 3;
+    $('ss-inflow-3').setAttribute('aria-pressed', 'true');
+    $('ss-inflow-1').setAttribute('aria-pressed', 'false');
+    calc();
+  });
+  $('ss-inflow-1').addEventListener('click', () => {
+    state.ssInflow = 1;
+    $('ss-inflow-3').setAttribute('aria-pressed', 'false');
+    $('ss-inflow-1').setAttribute('aria-pressed', 'true');
+    calc();
+  });
+
+  ['price','cost','ship-charge','ship-cost','ad-cost','qty'].forEach(id => {
+    const el = $(id);
+    el.addEventListener('input', () => { formatIntInput(el); calc(); });
+  });
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  $('btn-summary').addEventListener('click', () => {
+    calc();
+    const box = $('summary-box');
+    const willShow = box.classList.contains('hidden');
+    box.classList.toggle('hidden', !willShow);
+    $('btn-summary').textContent = willShow ? '요약 텍스트 닫기' : '요약 텍스트 보기';
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>

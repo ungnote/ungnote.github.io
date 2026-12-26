@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>웅노트 무료 계산기</title>
+<meta name="description" content="셀러·자영업자를 위한 무료 온라인 계산기 모음. 쿠팡·스마트스토어 셀러 정산 마진 계산기를 무료로 사용해 보세요.">
+<meta property="og:title" content="웅노트 무료 계산기">
+<meta property="og:description" content="쿠팡·스마트스토어 셀러 정산 마진 계산기 등 무료 계산기 모음">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ungnote.github.io/">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://ungnote.github.io/">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --radius-card: 20px;
+    --radius-part: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255,255,255,0.07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  header { padding: 4px 4px 18px; }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 720px) {
+    .list { grid-template-columns: 1fr 1fr; }
+  }
+  .tool {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 20px;
+    transition: transform 120ms ease-out;
+  }
+  .tool:active { transform: scale(0.985); }
+  .tool:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .tool .badge {
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .tool .title {
+    margin: 12px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .tool .desc {
+    margin: 4px 0 16px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .tool .go {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius-part);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .more {
+    margin-top: 20px;
+    padding: 0 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .more a {
+    color: var(--quiet);
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+  }
+  .more a:hover { color: var(--text); border-bottom-color: var(--faint); }
+  .more a:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 4px; }
+  .note {
+    margin: 20px 4px 0;
+    font-size: 12px;
+    color: var(--faint);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>웅노트 무료 계산기</h1>
+    <p class="subtitle">설치 없이 브라우저에서 바로 쓰는 무료 계산기 모음</p>
+  </header>
+
+  <main class="list">
+    <a class="tool" href="./seller-margin/">
+      <span class="badge">1호 · 셀러</span>
+      <h2 class="title">셀러 정산 마진 계산기</h2>
+      <p class="desc">쿠팡 마켓플레이스·네이버 스마트스토어의 2026년 수수료율을 반영해 판매가·원가·배송비만 입력하면 1건 순이익, 순마진율, 손익분기 ROAS, 월 예상 순이익을 바로 계산합니다.</p>
+      <span class="go">계산기 열기 →</span>
+    </a>
+  </main>
+
+  <nav class="more" aria-label="더 보기">
+    <a href="https://ungnote.tistory.com" target="_blank" rel="noopener">웅노트 블로그</a>
+    <a href="https://ctee.kr/place/ung44/store" target="_blank" rel="noopener">웅스토어 템플릿</a>
+  </nav>
+
+  <p class="note">모든 계산기는 방문 기록을 저장하지 않으며, 입력한 값은 브라우저 안에서만 계산됩니다.</p>
+</div>
+</body>
+</html>
